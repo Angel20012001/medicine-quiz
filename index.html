@@ -1,0 +1,420 @@
+ <!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Medicamente - Joc de Cărți</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:#0f172a;color:#fff;min-height:100vh;padding:20px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:620px}
+  header{text-align:center;margin-bottom:18px}
+  header h1{font-size:2rem}
+  header p{color:#94a3b8;margin-top:6px}
+  .panel{background:#1e293b;border-radius:16px;padding:20px;margin-bottom:16px}
+  .panel h3{margin-bottom:12px;font-size:16px}
+  label{font-size:13px;color:#cbd5e1;display:block;margin:12px 0 6px}
+  select,input[type=text]{width:100%;padding:13px 14px;border-radius:10px;border:2px solid #334155;background:#0f172a;color:#fff;font-size:16px;outline:none}
+  select:focus,input:focus{border-color:#38bdf8}
+  .radio-row{display:flex;gap:8px;flex-wrap:wrap}
+  .radio-row label{display:flex;align-items:center;gap:8px;background:#0f172a;border:2px solid #334155;padding:10px 14px;border-radius:999px;cursor:pointer;margin:0;font-size:14px}
+  .radio-row input{accent-color:#38bdf8}
+  .radio-row label:has(input:checked){border-color:#38bdf8;background:#0c4a6e}
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;margin-top:14px}
+  .btn-start{background:#38bdf8;color:#0f172a}
+  .btn-check{background:#22c55e;color:#fff}
+  .btn-next{background:#38bdf8;color:#0f172a}
+  .btn-restart{background:#f59e0b;color:#0f172a}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .hidden{display:none}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:14px;color:#cbd5e1}
+  .progress{height:10px;background:#334155;border-radius:99px;overflow:hidden;margin-bottom:16px}
+  .progress div{height:100%;background:#38bdf8;width:0%;transition:width .3s}
+  /* CARTEA */
+  .card{perspective:1200px;margin:10px 0}
+  .card-inner{position:relative;width:100%;min-height:260px;transform-style:preserve-3d;transition:transform .6s}
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .front{background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 15px 40px rgba(0,0,0,.4)}
+  .back{background:#f8fafc;color:#0f172a;transform:rotateY(180deg);box-shadow:0 15px 40px rgba(0,0,0,.4)}
+  .eticheta{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;opacity:.8;margin-bottom:10px}
+  .back .eticheta{color:#64748b;opacity:1}
+  .mare{font-size:32px;font-weight:800;line-height:1.2}
+  .mic{font-size:15px;color:#64748b;margin-top:10px}
+  .hint{font-size:13px;color:#94a3b8;margin-top:14px;text-align:center}
+  .feedback{margin-top:14px;padding:14px;border-radius:12px;font-weight:700;text-align:center;font-size:16px}
+  .corect{background:#14532d;color:#bbf7d0}
+  .gresit{background:#7f1d1d;color:#fecaca}
+  .raspuns-corect{font-weight:400;font-size:14px;margin-top:6px}
+  .scor-final{text-align:center;padding:20px 10px}
+  .scor-final .emoji{font-size:60px}
+  .scor-final h2{font-size:28px;margin:12px 0 6px}
+  .scor-final p{color:#cbd5e1;line-height:1.6}
+  .lista-greseli{text-align:left;background:#0f172a;border-radius:12px;padding:14px;margin-top:16px;font-size:14px;line-height:1.7}
+  .lista-greseli b{color:#fca5a5}
+  footer{text-align:center;color:#64748b;font-size:12px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🃏 Quiz Medicamente</h1><p>Ghicește cartea — scrie răspunsul și verifică!</p></header>
+
+<!-- ECRAN START -->
+<div id="ecranStart" class="panel">
+  <h3>⚙️ Setează testul</h3>
+  <label>1. Ce vrei să exersezi?</label>
+  <select id="grupa">
+    <option value="toate">Toate combinate — toate medicamentele</option>
+  </select>
+
+  <label>2. Direcția jocului</label>
+  <div class="radio-row">
+    <label><input type="radio" name="directie" value="clasa" checked> 💊 Vezi medicamentul → Ghicești clasa</label>
+    <label><input type="radio" name="directie" value="medicament"> 🧪 Vezi clasa → Ghicești medicamentul</label>
+  </div>
+
+  <label>3. Câte cărți în test?</label>
+  <div class="radio-row">
+    <label><input type="radio" name="numar" value="10" checked> 10 cărți</label>
+    <label><input type="radio" name="numar" value="20"> 20 cărți</label>
+    <label><input type="radio" name="numar" value="0"> Toate</label>
+  </div>
+
+  <label>4. Ordine</label>
+  <div class="radio-row">
+    <label><input type="radio" name="ordine" value="amestecat" checked> 🔀 Amestecat</label>
+    <label><input type="radio" name="ordine" value="ordine"> ➡️ În ordine</label>
+  </div>
+
+  <button class="btn btn-start" onclick="incepe()">▶️ Începe testul</button>
+  <p id="infoTotal" style="text-align:center;color:#94a3b8;font-size:13px;margin-top:10px"></p>
+</div>
+
+<!-- ECRAN JOC -->
+<div id="ecranJoc" class="panel hidden">
+  <div class="topbar"><span id="progresText">Cartea 1 / 10</span><span id="scorLive">Scor: 0 ✅ | 0 ❌</span></div>
+  <div class="progress"><div id="bara"></div></div>
+
+  <div class="card" id="carte"><div class="card-inner">
+    <div class="face front"><div class="eticheta" id="etichetaFata">Medicament</div><div class="mare" id="intrebare">—</div><div class="hint">Apasă pe carte ca să o întorci 👆</div></div>
+    <div class="face back"><div class="eticheta" id="etichetaSpate">Răspuns corect</div><div class="mare" id="raspuns" style="font-size:24px">—</div><div class="mic" id="grupaAfisata"></div></div>
+  </div></div>
+
+  <label id="labelRaspuns">Scrie clasa farmacologică:</label>
+  <input type="text" id="raspunsInput" placeholder="ex: Beta-blocant β1 selectiv" autocomplete="off">
+  <button class="btn btn-check" id="btnVerifica" onclick="verifica()">✅ Verifică răspunsul</button>
+  <div id="feedback"></div>
+  <button class="btn btn-next hidden" id="btnUrmatoarea" onclick="urmatoarea()">Cartea următoare ➡️</button>
+  <button class="btn" style="background:#334155;color:#fff" onclick="renunta()">❌ Renunță la test</button>
+</div>
+
+<!-- ECRAN FINAL -->
+<div id="ecranFinal" class="panel hidden">
+  <div class="scor-final">
+    <div class="emoji" id="emojiFinal">🎉</div>
+    <h2 id="titluFinal">Test terminat!</h2>
+    <p id="textFinal"></p>
+    <div id="greseli"></div>
+    <button class="btn btn-restart" onclick="inapoiStart()">🔄 Test nou</button>
+  </div>
+</div>
+
+<footer>Scrie fără diacritice dacă vrei — jocul le acceptă. Ex: beta-blocant = beta-blocant</footer>
+</div>
+
+<script>
+const medicamente=[
+{n:"Adrenalina",c:"Agonist adrenergic α + β, catecolamină",g:"Sistem adrenergic"},
+{n:"Amfetamina",c:"Simpatomimetic indirect, stimulent central",g:"Sistem adrenergic"},
+{n:"Atenolol",c:"Beta-blocant β1 selectiv",g:"Sistem adrenergic"},
+{n:"Betaxolol",c:"Beta-blocant β1 selectiv",g:"Sistem adrenergic"},
+{n:"Bisoprolol",c:"Beta-blocant β1 selectiv",g:"Sistem adrenergic"},
+{n:"Carvedilol",c:"Beta-blocant neselectiv + alfa-blocant",g:"Sistem adrenergic"},
+{n:"Clonidina",c:"Agonist α2 central",g:"Sistem adrenergic"},
+{n:"Cocaina",c:"Simpatomimetic indirect, anestezic local",g:"Sistem adrenergic"},
+{n:"DH-ergotoxina",c:"Alcaloid de ergot, blocant α-adrenergic",g:"Sistem adrenergic"},
+{n:"Dopamina",c:"Agonist dopaminergic și adrenergic",g:"Sistem adrenergic"},
+{n:"Doxazosin",c:"Alfa-blocant α1 selectiv",g:"Sistem adrenergic"},
+{n:"Efedrina",c:"Simpatomimetic mixt, direct + indirect",g:"Sistem adrenergic"},
+{n:"Ergometrina",c:"Alcaloid de ergot, agonist serotoninergic, oxitocic",g:"Sistem adrenergic"},
+{n:"Fenilefrina",c:"Agonist α1 selectiv",g:"Sistem adrenergic"},
+{n:"Fenoterol",c:"Agonist β2 selectiv, acțiune scurtă",g:"Sistem adrenergic"},
+{n:"Formoterol",c:"Agonist β2 selectiv, acțiune lungă",g:"Sistem adrenergic"},
+{n:"Izoprenalina",c:"Agonist β neselectiv",g:"Sistem adrenergic"},
+{n:"Indacaterol",c:"Agonist β2 selectiv, acțiune ultra-lungă",g:"Sistem adrenergic"},
+{n:"Metil-DOPA",c:"Agonist α2 central, pro-medicament",g:"Sistem adrenergic"},
+{n:"Metoprolol",c:"Beta-blocant β1 selectiv",g:"Sistem adrenergic"},
+{n:"Moxonidina",c:"Agonist receptori imidazolinici I1 + α2",g:"Sistem adrenergic"},
+{n:"Nafazolina",c:"Agonist α1 / α2, decongestionant",g:"Sistem adrenergic"},
+{n:"Nebivolol",c:"Beta-blocant β1 selectiv + vasodilatator (NO)",g:"Sistem adrenergic"},
+{n:"Nicergolina",c:"Alcaloid de ergot, blocant α + vasodilatator",g:"Sistem adrenergic"},
+{n:"Noradrenalina",c:"Agonist α + β1, catecolamină",g:"Sistem adrenergic"},
+{n:"Propranolol",c:"Beta-blocant neselectiv",g:"Sistem adrenergic"},
+{n:"Pseudoefedrina",c:"Simpatomimetic mixt, decongestionant",g:"Sistem adrenergic"},
+{n:"Rilmenidina",c:"Agonist receptori imidazolinici I1",g:"Sistem adrenergic"},
+{n:"Salbutamol",c:"Agonist β2 selectiv, acțiune scurtă",g:"Sistem adrenergic"},
+{n:"Salmeterol",c:"Agonist β2 selectiv, acțiune lungă",g:"Sistem adrenergic"},
+{n:"Tamsulosin",c:"Alfa-blocant α1A selectiv",g:"Sistem adrenergic"},
+{n:"Tetrizolina",c:"Agonist α1, decongestionant",g:"Sistem adrenergic"},
+{n:"Timolol",c:"Beta-blocant neselectiv",g:"Sistem adrenergic"},
+{n:"Tiramina",c:"Simpatomimetic indirect",g:"Sistem adrenergic"},
+{n:"Tramazolina",c:"Agonist α1 / α2, decongestionant",g:"Sistem adrenergic"},
+{n:"Vilanterol",c:"Agonist β2 selectiv, acțiune ultra-lungă",g:"Sistem adrenergic"},
+{n:"Xilometazolina",c:"Agonist α1 / α2, decongestionant",g:"Sistem adrenergic"},
+{n:"Acetilcolina",c:"Agonist colinergic direct, muscarinic + nicotinic",g:"Sistem colinergic"},
+{n:"Atropina",c:"Antagonist muscarinic neselectiv",g:"Sistem colinergic"},
+{n:"Butilscopolamina",c:"Anticolinergic muscarinic, antispastic",g:"Sistem colinergic"},
+{n:"Donepezil",c:"Inhibitor de acetilcolinesterază",g:"Sistem colinergic"},
+{n:"Fenpipramida",c:"Anticolinergic, antispastic",g:"Sistem colinergic"},
+{n:"Galantamina",c:"Inhibitor de acetilcolinesterază + modulator nicotinic",g:"Sistem colinergic"},
+{n:"Glicopironiu",c:"Antagonist muscarinic",g:"Sistem colinergic"},
+{n:"Ipratropiu",c:"Antagonist muscarinic",g:"Sistem colinergic"},
+{n:"Neostigmina",c:"Inhibitor de acetilcolinesterază, reversibil",g:"Sistem colinergic"},
+{n:"Otiloniu",c:"Antispastic, blocant canale de Ca + antimuscarinic",g:"Sistem colinergic"},
+{n:"Oxibutinina",c:"Antagonist muscarinic",g:"Sistem colinergic"},
+{n:"Paraoxonul",c:"Inhibitor organofosforic de acetilcolinesterază, ireversibil",g:"Sistem colinergic"},
+{n:"Pilocarpina",c:"Agonist muscarinic direct",g:"Sistem colinergic"},
+{n:"Piridostigmina",c:"Inhibitor de acetilcolinesterază",g:"Sistem colinergic"},
+{n:"Rivastigmina",c:"Inhibitor de acetilcolinesterază + butirilcolinesterază",g:"Sistem colinergic"},
+{n:"Solifenacina",c:"Antagonist muscarinic M3 selectiv",g:"Sistem colinergic"},
+{n:"Tiotropiu",c:"Antagonist muscarinic, acțiune lungă",g:"Sistem colinergic"},
+{n:"Tolterodina",c:"Antagonist muscarinic",g:"Sistem colinergic"},
+{n:"Toxina botulinică",c:"Blocant neuromuscular, inhibă eliberarea acetilcolinei",g:"Sistem colinergic"},
+{n:"Trihexifenidil",c:"Antagonist muscarinic central",g:"Sistem colinergic"},
+{n:"Tropicamida",c:"Antagonist muscarinic, midriatic",g:"Sistem colinergic"},
+{n:"Trospiu",c:"Antagonist muscarinic",g:"Sistem colinergic"},
+{n:"Levodopa",c:"Precursor al dopaminei",g:"Antiparkinsoniene"},
+{n:"Carbidopa",c:"Inhibitor de decarboxilază periferică",g:"Antiparkinsoniene"},
+{n:"Benserazida",c:"Inhibitor de decarboxilază periferică",g:"Antiparkinsoniene"},
+{n:"Ropinirol",c:"Agonist dopaminergic D2 / D3",g:"Antiparkinsoniene"},
+{n:"Pramipexol",c:"Agonist dopaminergic D2 / D3",g:"Antiparkinsoniene"},
+{n:"Rotigotina",c:"Agonist dopaminergic",g:"Antiparkinsoniene"},
+{n:"Piribedil",c:"Agonist dopaminergic D2 / D3 + antagonist α2",g:"Antiparkinsoniene"},
+{n:"Apomorfina",c:"Agonist dopaminergic D1 / D2",g:"Antiparkinsoniene"},
+{n:"Selegilina",c:"Inhibitor MAO-B",g:"Antiparkinsoniene"},
+{n:"Rasagilina",c:"Inhibitor MAO-B",g:"Antiparkinsoniene"},
+{n:"Safinamida",c:"Inhibitor MAO-B + blocant canale de Na",g:"Antiparkinsoniene"},
+{n:"Tolcapon",c:"Inhibitor COMT",g:"Antiparkinsoniene"},
+{n:"Entacapon",c:"Inhibitor COMT",g:"Antiparkinsoniene"},
+{n:"Amantadina",c:"Antagonist NMDA + stimulează eliberarea dopaminei",g:"Antiparkinsoniene"},
+{n:"Amisulprid",c:"Antipsihotic atipic, antagonist D2 / D3",g:"Antipsihotice"},
+{n:"Aripiprazol",c:"Antipsihotic atipic, agonist parțial D2 / 5-HT1A",g:"Antipsihotice"},
+{n:"Asenapina",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Clozapina",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Droperidol",c:"Antipsihotic tipic, antagonist D2",g:"Antipsihotice"},
+{n:"Flupentixol",c:"Antipsihotic tipic, tioxanten",g:"Antipsihotice"},
+{n:"Haloperidol",c:"Antipsihotic tipic, butirofenonă",g:"Antipsihotice"},
+{n:"Levomepromazina",c:"Antipsihotic tipic, fenotiazină",g:"Antipsihotice"},
+{n:"Loxapina",c:"Antipsihotic tipic / atipic",g:"Antipsihotice"},
+{n:"Lurasidona",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Olanzapina",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Paliperidona",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Proclorperazina",c:"Antipsihotic tipic, fenotiazină",g:"Antipsihotice"},
+{n:"Risperidona",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Sulpirid",c:"Antipsihotic atipic, benzamidă",g:"Antipsihotice"},
+{n:"Sertindol",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Quetiapina",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Ziprasidona",c:"Antipsihotic atipic",g:"Antipsihotice"},
+{n:"Zuclopentixol",c:"Antipsihotic tipic, tioxanten",g:"Antipsihotice"},
+{n:"Acid valproic",c:"Antiepileptic, blocant canale de Na + crește GABA",g:"Antiepileptice"},
+{n:"Clonazepam",c:"Benzodiazepină, antiepileptic",g:"Antiepileptice"},
+{n:"Carbamazepină",c:"Antiepileptic, blocant canale de Na",g:"Antiepileptice"},
+{n:"Diazepam",c:"Benzodiazepină, antiepileptic / anxiolitic",g:"Antiepileptice"},
+{n:"Etosuximidă",c:"Antiepileptic, blocant canale de Ca tip T",g:"Antiepileptice"},
+{n:"Fenobarbital",c:"Barbituric, antiepileptic",g:"Antiepileptice"},
+{n:"Fenitoină",c:"Antiepileptic, blocant canale de Na",g:"Antiepileptice"},
+{n:"Gabapentină",c:"Antiepileptic, ligand α2δ al canalelor de Ca",g:"Antiepileptice"},
+{n:"Lamotrigină",c:"Antiepileptic, blocant canale de Na",g:"Antiepileptice"},
+{n:"Levetiracetam",c:"Antiepileptic, ligand SV2A",g:"Antiepileptice"},
+{n:"Oxcarbazepină",c:"Antiepileptic, blocant canale de Na",g:"Antiepileptice"},
+{n:"Pregabalin",c:"Antiepileptic, ligand α2δ al canalelor de Ca",g:"Antiepileptice"},
+{n:"Rufinamidă",c:"Antiepileptic, blocant canale de Na",g:"Antiepileptice"},
+{n:"Topiramat",c:"Antiepileptic, mecanism multiplu",g:"Antiepileptice"},
+{n:"Trimetadiona",c:"Antiepileptic, blocant canale de Ca tip T",g:"Antiepileptice"},
+{n:"Alprazolam",c:"Benzodiazepină, anxiolitic",g:"Anxiolitice și hipnotice"},
+{n:"Amobarbital",c:"Barbituric, hipnotic",g:"Anxiolitice și hipnotice"},
+{n:"Bromazepam",c:"Benzodiazepină, anxiolitic",g:"Anxiolitice și hipnotice"},
+{n:"Buspirona",c:"Anxiolitic, agonist 5-HT1A",g:"Anxiolitice și hipnotice"},
+{n:"Lorazepam",c:"Benzodiazepină, anxiolitic",g:"Anxiolitice și hipnotice"},
+{n:"Midazolam",c:"Benzodiazepină, hipnotic / sedativ",g:"Anxiolitice și hipnotice"},
+{n:"Medazepam",c:"Benzodiazepină, anxiolitic",g:"Anxiolitice și hipnotice"},
+{n:"Nitrazepam",c:"Benzodiazepină, hipnotic",g:"Anxiolitice și hipnotice"},
+{n:"Tiopental",c:"Barbituric, anestezic",g:"Anxiolitice și hipnotice"},
+{n:"Zolpidem",c:"Hipnotic non-benzodiazepinic, agonist GABA-A",g:"Anxiolitice și hipnotice"},
+{n:"Zopiclona",c:"Hipnotic non-benzodiazepinic, agonist GABA-A",g:"Anxiolitice și hipnotice"},
+{n:"Desipramina",c:"Antidepresiv triciclic, inhibitor recaptare noradrenalină",g:"Antidepresive"},
+{n:"Clomipramina",c:"Antidepresiv triciclic",g:"Antidepresive"},
+{n:"Trimipramina",c:"Antidepresiv triciclic",g:"Antidepresive"},
+{n:"Amitriptilina",c:"Antidepresiv triciclic",g:"Antidepresive"},
+{n:"Nortriptilina",c:"Antidepresiv triciclic",g:"Antidepresive"},
+{n:"Doxepina",c:"Antidepresiv triciclic",g:"Antidepresive"},
+{n:"Fluoxetina",c:"ISRS - inhibitor selectiv recaptare serotonină",g:"Antidepresive"},
+{n:"Paroxetina",c:"ISRS",g:"Antidepresive"},
+{n:"Sertralina",c:"ISRS",g:"Antidepresive"},
+{n:"Fluvoxamina",c:"ISRS",g:"Antidepresive"},
+{n:"Citalopram",c:"ISRS",g:"Antidepresive"},
+{n:"Escitalopram",c:"ISRS",g:"Antidepresive"},
+{n:"Venlafaxina",c:"IRSN - inhibitor recaptare serotonină + noradrenalină",g:"Antidepresive"},
+{n:"Desvenlafaxina",c:"IRSN",g:"Antidepresive"},
+{n:"Duloxetina",c:"IRSN",g:"Antidepresive"},
+{n:"Milnacipran",c:"IRSN",g:"Antidepresive"},
+{n:"Reboxetina",c:"Inhibitor selectiv recaptare noradrenalină",g:"Antidepresive"},
+{n:"Maprotilina",c:"Antidepresiv tetraciclic",g:"Antidepresive"},
+{n:"Moclobemid",c:"IMAO-A reversibil",g:"Antidepresive"},
+{n:"Mirtazapina",c:"Antidepresiv tetraciclic, antagonist α2 / 5-HT",g:"Antidepresive"},
+{n:"Mianserina",c:"Antidepresiv tetraciclic",g:"Antidepresive"},
+{n:"Trazodona",c:"Antagonist 5-HT2 + inhibitor recaptare serotonină",g:"Antidepresive"},
+{n:"Nefazodona",c:"Antagonist 5-HT2 + inhibitor recaptare serotonină",g:"Antidepresive"},
+{n:"Tianeptina",c:"Antidepresiv atipic, modulator glutamat",g:"Antidepresive"},
+{n:"Bupropiona",c:"Inhibitor recaptare noradrenalină + dopamină",g:"Antidepresive"},
+{n:"Agomelatina",c:"Agonist melatoninergic MT1 / MT2 + antagonist 5-HT2C",g:"Antidepresive"},
+{n:"Imipramina",c:"Antidepresiv triciclic",g:"Antidepresive"},
+{n:"Bilastina",c:"Antihistaminic H1, generația a 2-a",g:"Antihistaminice"},
+{n:"Cetirizina",c:"Antihistaminic H1, generația a 2-a",g:"Antihistaminice"},
+{n:"Cinarizina",c:"Antihistaminic H1 + blocant canale de Ca",g:"Antihistaminice"},
+{n:"Ciproheptadina",c:"Antihistaminic H1 + antiserotoninergic",g:"Antihistaminice"},
+{n:"Clorfeniramina",c:"Antihistaminic H1, generația 1",g:"Antihistaminice"},
+{n:"Desloratadina",c:"Antihistaminic H1, generația a 2-a",g:"Antihistaminice"},
+{n:"Dimetinden",c:"Antihistaminic H1, generația 1",g:"Antihistaminice"},
+{n:"Fexofenadina",c:"Antihistaminic H1, generația a 2-a",g:"Antihistaminice"},
+{n:"Ketotifen",c:"Antihistaminic H1 + stabilizator de mastocite",g:"Antihistaminice"},
+{n:"Levocetirizina",c:"Antihistaminic H1, generația a 2-a",g:"Antihistaminice"},
+{n:"Loratadina",c:"Antihistaminic H1, generația a 2-a",g:"Antihistaminice"},
+{n:"Meclozina",c:"Antihistaminic H1, generația 1, antivertiginos",g:"Antihistaminice"},
+{n:"Olopatadina",c:"Antihistaminic H1 + stabilizator de mastocite",g:"Antihistaminice"},
+{n:"Prometazina",c:"Antihistaminic H1, generația 1, fenotiazină",g:"Antihistaminice"},
+{n:"Rupatadina",c:"Antihistaminic H1, generația a 2-a + antagonist PAF",g:"Antihistaminice"},
+{n:"Aceclofenac",c:"AINS",g:"AINS"},
+{n:"Acid acetilsalicilic",c:"AINS + antiagregant plachetar",g:"AINS"},
+{n:"Acid mefenamic",c:"AINS",g:"AINS"},
+{n:"Celecoxib",c:"AINS, inhibitor selectiv COX-2",g:"AINS"},
+{n:"Dexketoprofen",c:"AINS",g:"AINS"},
+{n:"Diclofenac",c:"AINS",g:"AINS"},
+{n:"Etoricoxib",c:"AINS, inhibitor selectiv COX-2",g:"AINS"},
+{n:"Fenilbutazona",c:"AINS",g:"AINS"},
+{n:"Flurbiprofen",c:"AINS",g:"AINS"},
+{n:"Ibuprofen",c:"AINS",g:"AINS"},
+{n:"Indometacin",c:"AINS",g:"AINS"},
+{n:"Ketoprofen",c:"AINS",g:"AINS"},
+{n:"Ketorolac",c:"AINS",g:"AINS"},
+{n:"Lornoxicam",c:"AINS",g:"AINS"},
+{n:"Meloxicam",c:"AINS, inhibitor preferențial COX-2",g:"AINS"},
+{n:"Naproxen",c:"AINS",g:"AINS"},
+{n:"Nimesulid",c:"AINS, inhibitor COX-2",g:"AINS"},
+{n:"Piroxicam",c:"AINS",g:"AINS"},
+{n:"Tenoxicam",c:"AINS",g:"AINS"},
+];
+
+// --- Umple dropdown-ul cu grupe ---
+const selectGrupa=document.getElementById('grupa');
+[...new Set(medicamente.map(m=>m.g))].forEach(g=>{
+  const nr=medicamente.filter(m=>m.g===g).length;
+  const o=document.createElement('option'); o.value=g; o.textContent=`${g} — ${nr} medicamente`; selectGrupa.appendChild(o);
+});
+document.getElementById('infoTotal').textContent=`Total în bază: ${medicamente.length} medicamente`;
+
+let test=[], index=0, corecte=0, gresite=0, directie='clasa', greseli=[];
+const carteEl=document.getElementById('carte');
+carteEl.addEventListener('click',()=>carteEl.classList.toggle('flipped'));
+
+function normalizare(s){
+  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+}
+// Verificare inteligentă: acceptă și răspuns parțial, ex: "beta-blocant" pentru "Beta-blocant β1 selectiv"
+function esteCorect(raspuns, corect){
+  const r=normalizare(raspuns), c=normalizare(corect);
+  if(!r) return false;
+  if(r===c) return true;
+  if(directie==='medicament') return r===normalizare(corect);
+  // Pentru clase: dacă scrii cuvintele cheie principale, e corect
+  const cuvinteCheie=c.split(' ').filter(w=>w.length>3 && !['selectiv','actiune','scurta','lunga','central','direct','reversibil'].includes(w));
+  const potrivite=cuvinteCheie.filter(w=>r.includes(w)).length;
+  // Trebuie să nimerești cel puțin 60% din cuvintele cheie + primul cuvânt important
+  return potrivite>=Math.ceil(cuvinteCheie.length*0.6) && r.includes(cuvinteCheie[0]);
+}
+
+function incepe(){
+  const grupaVal=selectGrupa.value;
+  directie=document.querySelector('input[name="directie"]:checked').value;
+  const nrVal=parseInt(document.querySelector('input[name="numar"]:checked').value);
+  const ordine=document.querySelector('input[name="ordine"]:checked').value;
+  let baza = grupaVal==='toate' ? [...medicamente] : medicamente.filter(m=>m.g===grupaVal);
+  if(ordine==='amestecat') baza.sort(()=>Math.random()-0.5);
+  test = nrVal===0 ? baza : baza.slice(0,nrVal);
+  index=0; corecte=0; gresite=0; greseli=[];
+  document.getElementById('ecranStart').classList.add('hidden');
+  document.getElementById('ecranFinal').classList.add('hidden');
+  document.getElementById('ecranJoc').classList.remove('hidden');
+  arataCartea();
+}
+
+function arataCartea(){
+  carteEl.classList.remove('flipped');
+  const m=test[index];
+  document.getElementById('progresText').textContent=`Cartea ${index+1} / ${test.length}`;
+  document.getElementById('scorLive').textContent=`Scor: ${corecte} ✅ | ${gresite} ❌`;
+  document.getElementById('bara').style.width=`${(index/test.length)*100}%`;
+  if(directie==='clasa'){
+    document.getElementById('etichetaFata').textContent='Medicament — ghicește clasa';
+    document.getElementById('intrebare').textContent=m.n;
+    document.getElementById('etichetaSpate').textContent='Clasa corectă';
+    document.getElementById('raspuns').textContent=m.c;
+    document.getElementById('labelRaspuns').textContent='Scrie clasa farmacologică:';
+    document.getElementById('raspunsInput').placeholder='ex: Beta-blocant β1 selectiv';
+  } else {
+    document.getElementById('etichetaFata').textContent='Clasă — ghicește medicamentul';
+    document.getElementById('intrebare').textContent=m.c;
+    document.getElementById('etichetaSpate').textContent='Medicamentul corect';
+    document.getElementById('raspuns').textContent=m.n;
+    document.getElementById('labelRaspuns').textContent='Scrie medicamentul:';
+    document.getElementById('raspunsInput').placeholder='ex: Propranolol';
+  }
+  document.getElementById('grupaAfisata').textContent='Grupa: '+m.g;
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('btnUrmatoarea').classList.add('hidden');
+  const inp=document.getElementById('raspunsInput');
+  inp.value=''; inp.disabled=false; inp.focus();
+  document.getElementById('btnVerifica').disabled=false;
+}
+
+function verifica(){
+  const inp=document.getElementById('raspunsInput');
+  const m=test[index];
+  const corectText = directie==='clasa' ? m.c : m.n;
+  const ok = esteCorect(inp.value, corectText);
+  carteEl.classList.add('flipped');
+  const fb=document.getElementById('feedback');
+  if(ok){ corecte++; fb.innerHTML=`<div class="feedback corect">✅ CORECT! Bravo! 🎉</div>`; }
+  else { gresite++; greseli.push({intrebare: directie==='clasa'?m.n:m.c, raspunsTau: inp.value||'(gol)', corect: corectText}); fb.innerHTML=`<div class="feedback gresit">❌ GREȘIT.<div class="raspuns-corect">Răspuns corect: <b>${corectText}</b><br>Tu ai scris: <i>${inp.value||'(nimic)'}</i></div></div>`; }
+  inp.disabled=true; document.getElementById('btnVerifica').disabled=true;
+  document.getElementById('scorLive').textContent=`Scor: ${corecte} ✅ | ${gresite} ❌`;
+  const btn=document.getElementById('btnUrmatoarea');
+  btn.textContent = index===test.length-1 ? 'Vezi scorul final 🏆' : 'Cartea următoare ➡️';
+  btn.classList.remove('hidden');
+}
+
+function urmatoarea(){
+  index++;
+  if(index>=test.length) arataFinal(); else arataCartea();
+}
+
+function arataFinal(){
+  document.getElementById('ecranJoc').classList.add('hidden');
+  document.getElementById('ecranFinal').classList.remove('hidden');
+  const total=test.length, procent=Math.round(corecte/total*100);
+  document.getElementById('emojiFinal').textContent = procent>=90?'🏆':procent>=70?'🎉':procent>=50?'👍':'💪';
+  document.getElementById('titluFinal').textContent = procent>=90?'Excelent! Ești expert!':procent>=70?'Foarte bine!':procent>=50?'Binișor, mai exersează!':'Nu te opri, mai încearcă!';
+  document.getElementById('textFinal').innerHTML=`Ai răspuns corect la <b>${corecte} din ${total}</b> cărți.<br>Scor final: <b>${procent}%</b> — ${gresite} greșeli.`;
+  document.getElementById('greseli').innerHTML = greseli.length ? `<div class="lista-greseli"><b>🔁 Ce să mai repeți:</b><br>${greseli.map(g=>`• ${g.intrebare} → <b>${g.corect}</b> <span style="color:#94a3b8">(tu: ${g.raspunsTau})</span>`).join('<br>')}</div>` : '<div class="lista-greseli">✅ Perfect! Nicio greșeală!</div>';
+}
+
+function renunta(){ inapoiStart(); }
+function inapoiStart(){
+  document.getElementById('ecranJoc').classList.add('hidden');
+  document.getElementById('ecranFinal').classList.add('hidden');
+  document.getElementById('ecranStart').classList.remove('hidden');
+}
+document.getElementById('raspunsInput').addEventListener('keydown',e=>{ if(e.key==='Enter' && !document.getElementById('btnVerifica').disabled) verifica(); });
+</script>
+</body>
+</html>
